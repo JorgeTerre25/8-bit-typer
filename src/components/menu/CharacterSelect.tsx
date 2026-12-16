@@ -1,5 +1,4 @@
-import { ArrowLeft, ChevronRight, Shield, Sparkles, Target } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import type { ChampionId } from "../../types";
 import { CHAMPION_LIST } from "../../utils/champions";
 
@@ -8,10 +7,10 @@ interface CharacterSelectProps {
   onSelect: (champion: ChampionId) => void;
 }
 
-const championIcons: Record<ChampionId, LucideIcon> = {
-  knight: Shield,
-  wizard: Sparkles,
-  archer: Target,
+const championSprites: Record<ChampionId, string> = {
+  knight: "/assets/sprites/hero-knight.svg",
+  wizard: "/assets/sprites/hero-wizard.svg",
+  archer: "/assets/sprites/hero-archer.svg",
 };
 
 export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
@@ -20,7 +19,7 @@ export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
       <section aria-labelledby="class-title" className="class-screen">
         <button className="back-button" onClick={onBack} type="button">
           <ArrowLeft aria-hidden="true" size={17} />
-          <span>Main menu</span>
+          <span>Back to modes</span>
         </button>
 
         <header className="class-heading">
@@ -31,8 +30,6 @@ export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
 
         <div className="champion-grid">
           {CHAMPION_LIST.map((champion) => {
-            const Icon = championIcons[champion.id];
-
             return (
               <button
                 className={`champion-card champion-${champion.id}`}
@@ -40,8 +37,12 @@ export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
                 onClick={() => onSelect(champion.id)}
                 type="button"
               >
-                <span className="champion-icon" aria-hidden="true">
-                  <Icon size={34} strokeWidth={1.5} />
+                <span className="champion-art" aria-hidden="true">
+                  <img
+                    alt=""
+                    draggable={false}
+                    src={championSprites[champion.id]}
+                  />
                 </span>
                 <span className="champion-name">{champion.name}</span>
                 <span className="champion-description">
@@ -61,8 +62,8 @@ export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
         </div>
 
         <p className="class-note">
-          Your class determines your health. Every champion faces the same
-          enemies.
+          Your class determines your health, attack strength, and word length.
+          Every 10th encounter is a mini-boss.
         </p>
       </section>
     </main>
