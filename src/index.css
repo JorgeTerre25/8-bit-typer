@@ -815,6 +815,13 @@ kbd {
   object-fit: contain;
 }
 
+.enemy-sprite-image {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
 .portrait-knight {
   color: #e0c58e;
   background-color: #393020;

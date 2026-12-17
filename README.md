@@ -40,3 +40,12 @@ The common word list contains 286 words and is queued dynamically during typing 
 - `src/hooks/` — application and typing hooks
 - `src/utils/` — shared calculations and helpers
 - `src/types/` — shared TypeScript types
+
+Hero artwork is sourced from `public/assets/sprites/hero-sheet.svg`. The
+transparent `hero-knight.svg`, `hero-wizard.svg`, and `hero-archer.svg` files
+are the game-ready sprites extracted from its Sellsword, Apothecary, and
+Poacher figures.
+
+Enemy artwork is sourced from `public/assets/sprites/enemy-sheet.svg`. Its
+Goblin, Skeleton, Wraith, and Ogre Warlord figures are extracted as transparent
+sprites used by the corresponding Hero Mode encounters.
