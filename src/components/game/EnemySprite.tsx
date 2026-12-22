@@ -1,13 +1,11 @@
-import { Bug, Ghost, Skull, Swords } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import type { BattleEnemy } from "../../types";
 import { HealthBar } from "./HealthBar";
 
-const enemyIcons: Record<BattleEnemy["kind"], LucideIcon> = {
-  goblin: Bug,
-  skeleton: Skull,
-  wraith: Ghost,
-  miniBoss: Swords,
+const enemySprites: Record<BattleEnemy["kind"], string> = {
+  goblin: "/assets/sprites/enemy-goblin.svg",
+  skeleton: "/assets/sprites/enemy-skeleton.svg",
+  wraith: "/assets/sprites/enemy-wraith.svg",
+  miniBoss: "/assets/sprites/enemy-miniboss.svg",
 };
 
 interface EnemySpriteProps {
@@ -16,8 +14,6 @@ interface EnemySpriteProps {
 }
 
 export function EnemySprite({ enemy, word }: EnemySpriteProps) {
-  const Icon = enemyIcons[enemy.kind];
-
   return (
     <div className={`enemy-card enemy-${enemy.kind}`}>
       <div className="enemy-card-heading">
@@ -32,8 +28,12 @@ export function EnemySprite({ enemy, word }: EnemySpriteProps) {
         role="img"
         aria-label={enemy.name}
       >
-        <span className="portrait-rune" aria-hidden="true" />
-        <Icon aria-hidden="true" size={76} strokeWidth={1.35} />
+        <img
+          alt=""
+          className="enemy-sprite-image"
+          draggable={false}
+          src={enemySprites[enemy.kind]}
+        />
       </div>
       <h2>{enemy.name}</h2>
       <HealthBar
