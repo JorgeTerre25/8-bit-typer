@@ -191,7 +191,57 @@ export function useTypingEngine(
 
       if (key === "Backspace") {
         const activeWord = nextGame.words[nextGame.activeWordIndex];
-        if (nextGame.activeCharIndex === 0 || !activeWord) {
+        if (!activeWord) {
+          return;
+        }
+
+        if (nextGame.activeCharIndex === 0) {
+          const previousWordIndex = nextGame.activeWordIndex - 1;
+          const previousWord = nextGame.words[previousWordIndex];
+          if (!previousWord?.hasError) {
+            return;
+          }
+
+          const firstErrorIndex = previousWord.characters.findIndex(
+            (character) =>
+              character.status === "incorrect" ||
+              character.status === "extra",
+          );
+          if (firstErrorIndex === -1) {
+            return;
+          }
+
+          const characters = previousWord.characters
+            .filter((character) => character.status !== "extra")
+            .map((character, index) => {
+              const nextCharacter = { ...character };
+              if (index >= firstErrorIndex || nextCharacter.missed) {
+                nextCharacter.status = "pending";
+                delete nextCharacter.missed;
+              }
+              return nextCharacter;
+            });
+          const reopenedWord = {
+            ...previousWord,
+            characters,
+            isCompleted: false,
+            hasError: characters.some(
+              (character) =>
+                character.status === "incorrect" ||
+                character.status === "extra",
+            ),
+          };
+
+          commit({
+            ...nextGame,
+            words: updateWord(
+              nextGame.words,
+              previousWordIndex,
+              reopenedWord,
+            ),
+            activeWordIndex: previousWordIndex,
+            activeCharIndex: firstErrorIndex,
+          });
           return;
         }
 

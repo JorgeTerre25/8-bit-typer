@@ -9,7 +9,7 @@ interface BattleArenaProps {
   champion: Champion;
   health: number;
   enemy: BattleEnemy;
-  enemyWord: string;
+  enemyPhrase: string;
   defeatedCount: number;
   animationId: number;
   heroAnimation: SpriteAnimation;
@@ -20,7 +20,7 @@ export function BattleArena({
   champion,
   health,
   enemy,
-  enemyWord,
+  enemyPhrase,
   defeatedCount,
   animationId,
   heroAnimation,
@@ -57,7 +57,7 @@ export function BattleArena({
           animation={enemyAnimation}
           animationId={animationId}
           enemy={enemy}
-          word={enemyWord}
+          phrase={enemyPhrase}
         />
       </div>
 

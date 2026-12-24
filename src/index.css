@@ -960,12 +960,14 @@ kbd {
 }
 
 .enemy-word {
+  max-width: 100%;
   margin: 0;
   color: #edc979;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: clamp(1.3rem, 3vw, 1.8rem);
   font-weight: 700;
   letter-spacing: 0.07em;
+  text-align: center;
 }
 
 .defeated-counter {
@@ -991,10 +993,11 @@ kbd {
 }
 
 .battle-typing-panel .word-viewport {
-  height: var(--typing-line-height);
+  height: calc(var(--typing-line-height) * 3);
 }
 
 .battle-typing-panel .word-track {
+  column-gap: 0.78em;
   justify-content: center;
 }
 

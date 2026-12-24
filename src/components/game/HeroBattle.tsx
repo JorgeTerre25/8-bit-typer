@@ -28,6 +28,10 @@ interface BattleSpriteEvent {
   enemy: SpriteAnimation;
 }
 
+function getPhraseLength(): number {
+  return Math.floor(Math.random() * 3) + 3;
+}
+
 export function HeroBattle({
   championId,
   onMainMenu,
@@ -47,11 +51,14 @@ export function HeroBattle({
   const inputRef = useRef<HTMLInputElement>(null);
   const deadlineRef = useRef(0);
   const resolvingRef = useRef(false);
+  const phraseResultsRef = useRef(new Map<string, boolean>());
   const [playerHealth, setPlayerHealth] = useState(champion.maxHealth);
   const [defeatedCount, setDefeatedCount] = useState(0);
   const [battleStatus, setBattleStatus] = useState<BattleStatus>("playing");
   const [wordTimeLeft, setWordTimeLeft] = useState(0);
   const [roundKey, setRoundKey] = useState(0);
+  const [phraseStartIndex, setPhraseStartIndex] = useState(0);
+  const [phraseLength, setPhraseLength] = useState(getPhraseLength);
   const [lastResult, setLastResult] = useState("");
   const [spriteEvent, setSpriteEvent] = useState<BattleSpriteEvent>({
     id: 0,
@@ -60,24 +67,27 @@ export function HeroBattle({
   });
 
   const currentWord = engine.words[engine.activeWordIndex];
-  const word = currentWord?.characters
-    .filter((character) => character.status !== "extra")
-    .map((character) => character.char)
-    .join("") ?? "";
+  const phraseWords = engine.words.slice(
+    phraseStartIndex,
+    phraseStartIndex + phraseLength,
+  );
+  const phrase = phraseWords
+    .map((wordData) =>
+      wordData.characters
+        .filter((character) => character.status !== "extra")
+        .map((character) => character.char)
+        .join(""),
+    )
+    .join(" ");
   const wordDuration = getWordTimerDuration(enemy.kind === "miniBoss");
+  const hasPhraseStart = Boolean(engine.words[phraseStartIndex]);
 
-  const resolveWord = useCallback(() => {
+  const resolvePhrase = useCallback((succeeded: boolean) => {
     if (battleStatus !== "playing" || resolvingRef.current) {
       return;
     }
 
     resolvingRef.current = true;
-    const succeeded = engine.submitWord(true);
-    if (succeeded === null) {
-      resolvingRef.current = false;
-      return;
-    }
-
     if (succeeded) {
       const hitCount =
         champion.doubleHitChance > 0 &&
@@ -124,10 +134,63 @@ export function HeroBattle({
     }
   }, [battleStatus, champion, enemy, engine, playerHealth]);
 
-  const resolveWordRef = useRef(resolveWord);
+  const startNextPhrase = useCallback((startIndex: number) => {
+    phraseResultsRef.current.clear();
+    setPhraseStartIndex(startIndex);
+    setPhraseLength(getPhraseLength());
+    setRoundKey((key) => key + 1);
+  }, []);
+
+  const submitPhraseWord = useCallback(
+    (expired = false) => {
+      if (battleStatus !== "playing" || resolvingRef.current || !currentWord) {
+        return;
+      }
+
+      const currentWordIndex = engine.activeWordIndex;
+      const wordSucceeded = engine.submitWord(true);
+      if (wordSucceeded === null) {
+        return;
+      }
+
+      phraseResultsRef.current.set(currentWord.id, wordSucceeded);
+      if (expired) {
+        resolvePhrase(false);
+        startNextPhrase(currentWordIndex + 1);
+        return;
+      }
+
+      const phraseEndIndex = phraseStartIndex + phraseLength;
+      if (currentWordIndex + 1 < phraseEndIndex) {
+        return;
+      }
+
+      const phraseSucceeded = engine.words
+        .slice(phraseStartIndex, phraseEndIndex)
+        .every(
+          (wordData) =>
+            (wordData.id === currentWord.id
+              ? wordSucceeded
+              : phraseResultsRef.current.get(wordData.id)) === true,
+        );
+      resolvePhrase(phraseSucceeded);
+      startNextPhrase(phraseEndIndex);
+    },
+    [
+      battleStatus,
+      currentWord,
+      engine,
+      phraseLength,
+      phraseStartIndex,
+      resolvePhrase,
+      startNextPhrase,
+    ],
+  );
+
+  const submitPhraseWordRef = useRef(submitPhraseWord);
   useEffect(() => {
-    resolveWordRef.current = resolveWord;
-  }, [resolveWord]);
+    submitPhraseWordRef.current = submitPhraseWord;
+  }, [submitPhraseWord]);
 
   useEffect(() => {
     if (enemy.encounter === 1) {
@@ -135,17 +198,20 @@ export function HeroBattle({
     }
 
     engine.reset();
+    phraseResultsRef.current.clear();
     resolvingRef.current = false;
+    setPhraseStartIndex(0);
+    setPhraseLength(getPhraseLength());
     setRoundKey((key) => key + 1);
     setLastResult(
       enemy.kind === "miniBoss"
-        ? "Mini-boss! Very difficult words; 3 seconds per word."
+        ? "Mini-boss! Very difficult phrases; 3 seconds per phrase."
         : "",
     );
   }, [enemy.encounter, enemy.kind, engine.reset]);
 
   useEffect(() => {
-    if (battleStatus !== "playing" || !currentWord) {
+    if (battleStatus !== "playing" || !hasPhraseStart) {
       return;
     }
 
@@ -158,18 +224,12 @@ export function HeroBattle({
       setWordTimeLeft(remaining);
       if (remaining === 0) {
         window.clearInterval(timerId);
-        resolveWordRef.current();
+        submitPhraseWordRef.current(true);
       }
     }, 50);
 
     return () => window.clearInterval(timerId);
-  }, [
-    battleStatus,
-    currentWord?.id,
-    engine.activeWordIndex,
-    roundKey,
-    wordDuration,
-  ]);
+  }, [battleStatus, hasPhraseStart, roundKey, wordDuration]);
 
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
@@ -177,10 +237,29 @@ export function HeroBattle({
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const key = event.key;
-    if (key === " " || key === "Backspace" || /^[a-z]$/i.test(key)) {
+    if (
+      key === " " ||
+      key === "Enter" ||
+      key === "Backspace" ||
+      /^[a-z]$/i.test(key)
+    ) {
       event.preventDefault();
       if (key === " ") {
-        resolveWord();
+        if (engine.activeWordIndex < phraseStartIndex + phraseLength - 1) {
+          submitPhraseWord();
+        }
+      } else if (key === "Enter") {
+        if (engine.activeWordIndex === phraseStartIndex + phraseLength - 1) {
+          submitPhraseWord();
+        } else {
+          setLastResult("Use Space between words; press Enter after the final word.");
+        }
+      } else if (
+        key === "Backspace" &&
+        engine.activeWordIndex === phraseStartIndex &&
+        engine.activeCharIndex === 0
+      ) {
+        return;
       } else {
         engine.handleKey(key);
       }
@@ -189,10 +268,13 @@ export function HeroBattle({
 
   function restartBattle() {
     engine.reset();
+    phraseResultsRef.current.clear();
     setPlayerHealth(champion.maxHealth);
     setEnemy(createEnemy(1));
     setDefeatedCount(0);
     setBattleStatus("playing");
+    setPhraseStartIndex(0);
+    setPhraseLength(getPhraseLength());
     setLastResult("");
     setSpriteEvent((event) => ({
       id: event.id + 1,
@@ -237,7 +319,7 @@ export function HeroBattle({
           champion={champion}
           defeatedCount={defeatedCount}
           enemy={enemy}
-          enemyWord={word}
+          enemyPhrase={phrase}
           health={playerHealth}
           animationId={spriteEvent.id}
           heroAnimation={spriteEvent.hero}
@@ -246,13 +328,13 @@ export function HeroBattle({
 
         {battleStatus === "playing" ? (
           <section
-            aria-label="Type the enemy's word"
+            aria-label="Type the enemy's phrase"
             className="typing-panel battle-typing-panel"
             onClick={() => inputRef.current?.focus({ preventScroll: true })}
           >
             <div className="battle-word-timer">
               <div
-                aria-label={`${(wordTimeLeft / 1000).toFixed(1)} seconds left for this word`}
+                aria-label={`${(wordTimeLeft / 1000).toFixed(1)} seconds left for this phrase`}
                 className="timer-track"
                 role="presentation"
               >
@@ -266,17 +348,17 @@ export function HeroBattle({
               </span>
             </div>
             <div className="typing-arena">
-              {currentWord && (
+              {phraseWords.length > 0 && (
                 <WordDisplay
                   activeCharIndex={engine.activeCharIndex}
-                  activeWordIndex={0}
+                  activeWordIndex={engine.activeWordIndex - phraseStartIndex}
                   inputRef={inputRef}
                   status={engine.status}
-                  words={[currentWord]}
+                  words={phraseWords}
                 />
               )}
               <input
-                aria-label="Type the word assigned to the enemy"
+                aria-label="Type the enemy's assigned phrase"
                 autoComplete="off"
                 autoCorrect="off"
                 className="typing-input"
@@ -289,7 +371,7 @@ export function HeroBattle({
             </div>
             <p aria-live="polite" className="status-message">
               {lastResult ||
-                "Type the word, then press Space. Correctable typos do not cost health."}
+                "Separate words with Space, then press Enter after the final word to attack."}
             </p>
           </section>
         ) : (
@@ -304,7 +386,10 @@ export function HeroBattle({
 
         <footer className="app-footer">
           <span>
-            <kbd>Space</kbd> submits the word
+            <kbd>Space</kbd> separates words
+          </span>
+          <span>
+            <kbd>Enter</kbd> submits the phrase
           </span>
           <span>
             Every 10th enemy is a mini-boss

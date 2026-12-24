@@ -62,7 +62,7 @@ export function CharacterSelect({ onBack, onSelect }: CharacterSelectProps) {
         </div>
 
         <p className="class-note">
-          Your class determines your health, attack strength, and word length.
+          Your class determines your health, attack strength, and word difficulty.
           Every 10th encounter is a mini-boss.
         </p>
       </section>

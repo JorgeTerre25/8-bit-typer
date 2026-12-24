@@ -9,7 +9,7 @@ export const CHAMPIONS: Record<ChampionId, Champion> = {
     doubleHitChance: 0,
     wordProfile: "average",
     description: "Steadfast and brave",
-    detail: "Average words · 25 damage per word",
+    detail: "Average words · 25 damage per phrase",
   },
   wizard: {
     id: "wizard",
@@ -19,7 +19,7 @@ export const CHAMPIONS: Record<ChampionId, Champion> = {
     doubleHitChance: 0,
     wordProfile: "lengthy",
     description: "Wise and curious",
-    detail: "Lengthy words · 40 damage per word",
+    detail: "Lengthy words · 40 damage per phrase",
   },
   archer: {
     id: "archer",
@@ -29,7 +29,7 @@ export const CHAMPIONS: Record<ChampionId, Champion> = {
     doubleHitChance: 0.1,
     wordProfile: "mixed",
     description: "Keen-eyed and swift",
-    detail: "Mixed words · 15 damage · 10% double hit",
+    detail: "Mixed words · 15 damage per phrase · 10% double hit",
   },
 };
 

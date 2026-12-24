@@ -41,13 +41,11 @@ export function WordDisplay({
     const updateCaret = () => {
       const trackStyle = window.getComputedStyle(track);
       const lineHeight = Number.parseFloat(trackStyle.lineHeight);
-      const viewportRect = viewport.getBoundingClientRect();
       const targetRect = activeCharacter.getBoundingClientRect();
+      const trackRect = track.getBoundingClientRect();
       const lineIndex = Math.max(
         0,
-        Math.floor(
-          (targetRect.top - viewportRect.top + viewport.scrollTop) / lineHeight,
-        ),
+        Math.round((targetRect.top - trackRect.top) / lineHeight),
       );
       const nextScrollTop = Math.max(0, (lineIndex - 1) * lineHeight);
 
@@ -62,6 +60,7 @@ export function WordDisplay({
         top:
           visibleTargetRect.top -
           visibleViewportRect.top +
+          viewport.scrollTop +
           (visibleTargetRect.height - 30) / 2,
       });
     };
