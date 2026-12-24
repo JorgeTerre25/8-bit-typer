@@ -7,14 +7,12 @@ import { HealthBar } from "./HealthBar";
 
 interface EnemySpriteProps {
   enemy: BattleEnemy;
-  phrase: string;
   animation: SpriteAnimation;
   animationId: number;
 }
 
 export function EnemySprite({
   enemy,
-  phrase,
   animation,
   animationId,
 }: EnemySpriteProps) {
@@ -41,12 +39,6 @@ export function EnemySprite({
         maximum={enemy.maxHealth}
         tone={enemy.kind}
       />
-      <p className="enemy-instruction">
-        Type the phrase; separate words with Space.
-      </p>
-      <p className="enemy-word" aria-label={`Phrase: ${phrase}`}>
-        {phrase}
-      </p>
     </div>
   );
 }

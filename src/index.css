@@ -953,23 +953,6 @@ kbd {
   font-weight: 500;
 }
 
-.enemy-instruction {
-  margin: 0.35rem 0 0.1rem;
-  color: #928c7e;
-  font-size: 0.72rem;
-}
-
-.enemy-word {
-  max-width: 100%;
-  margin: 0;
-  color: #edc979;
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: clamp(1.3rem, 3vw, 1.8rem);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-align: center;
-}
-
 .defeated-counter {
   position: absolute;
   z-index: 1;
@@ -1186,14 +1169,6 @@ kbd {
 
   .enemy-card h2 {
     font-size: 1.05rem;
-  }
-
-  .enemy-instruction {
-    font-size: 0.63rem;
-  }
-
-  .enemy-word {
-    font-size: 1.2rem;
   }
 
   .battle-clash {

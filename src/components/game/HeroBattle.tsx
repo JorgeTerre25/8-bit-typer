@@ -71,14 +71,6 @@ export function HeroBattle({
     phraseStartIndex,
     phraseStartIndex + phraseLength,
   );
-  const phrase = phraseWords
-    .map((wordData) =>
-      wordData.characters
-        .filter((character) => character.status !== "extra")
-        .map((character) => character.char)
-        .join(""),
-    )
-    .join(" ");
   const wordDuration = getWordTimerDuration(enemy.kind === "miniBoss");
   const hasPhraseStart = Boolean(engine.words[phraseStartIndex]);
 
@@ -319,7 +311,6 @@ export function HeroBattle({
           champion={champion}
           defeatedCount={defeatedCount}
           enemy={enemy}
-          enemyPhrase={phrase}
           health={playerHealth}
           animationId={spriteEvent.id}
           heroAnimation={spriteEvent.hero}
