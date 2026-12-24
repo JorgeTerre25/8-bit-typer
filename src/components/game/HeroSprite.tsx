@@ -1,24 +1,27 @@
 import type { Champion } from "../../types";
+import {
+  AnimatedSprite,
+  type SpriteAnimation,
+} from "./AnimatedSprite";
 
-const championSprites: Record<Champion["id"], string> = {
-  knight: "/assets/sprites/hero-knight.svg",
-  wizard: "/assets/sprites/hero-wizard.svg",
-  archer: "/assets/sprites/hero-archer.svg",
-};
+interface HeroSpriteProps {
+  champion: Champion;
+  animation: SpriteAnimation;
+  animationId: number;
+}
 
-export function HeroSprite({ champion }: { champion: Champion }) {
+export function HeroSprite({
+  champion,
+  animation,
+  animationId,
+}: HeroSpriteProps) {
   return (
-    <div
-      aria-label={champion.name}
-      className={`combat-portrait hero-portrait portrait-${champion.id}`}
-      role="img"
-    >
-      <img
-        alt=""
-        className="hero-sprite-image"
-        draggable={false}
-        src={championSprites[champion.id]}
-      />
-    </div>
+    <AnimatedSprite
+      animation={animation}
+      animationId={animationId}
+      className="battle-sprite hero-battle-sprite"
+      label={champion.name}
+      sprite={champion.id}
+    />
   );
 }

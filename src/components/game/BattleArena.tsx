@@ -3,6 +3,7 @@ import type { BattleEnemy, Champion } from "../../types";
 import { EnemySprite } from "./EnemySprite";
 import { HealthBar } from "./HealthBar";
 import { HeroSprite } from "./HeroSprite";
+import type { SpriteAnimation } from "./AnimatedSprite";
 
 interface BattleArenaProps {
   champion: Champion;
@@ -10,6 +11,9 @@ interface BattleArenaProps {
   enemy: BattleEnemy;
   enemyWord: string;
   defeatedCount: number;
+  animationId: number;
+  heroAnimation: SpriteAnimation;
+  enemyAnimation: SpriteAnimation;
 }
 
 export function BattleArena({
@@ -18,12 +22,19 @@ export function BattleArena({
   enemy,
   enemyWord,
   defeatedCount,
+  animationId,
+  heroAnimation,
+  enemyAnimation,
 }: BattleArenaProps) {
   return (
     <section aria-label="Battle arena" className="battle-arena">
       <div className="battlefield-grid" aria-hidden="true" />
       <div className="battle-side hero-side">
-        <HeroSprite champion={champion} />
+        <HeroSprite
+          animation={heroAnimation}
+          animationId={animationId}
+          champion={champion}
+        />
         <div className="combatant-name">{champion.name}</div>
         <HealthBar
           current={health}
@@ -42,7 +53,12 @@ export function BattleArena({
       </div>
 
       <div className="battle-side enemy-side">
-        <EnemySprite enemy={enemy} word={enemyWord} />
+        <EnemySprite
+          animation={enemyAnimation}
+          animationId={animationId}
+          enemy={enemy}
+          word={enemyWord}
+        />
       </div>
 
       <div className="defeated-counter" aria-live="polite">

@@ -11,6 +11,7 @@ import {
   getWordTimerDuration,
 } from "../../utils/heroBattle";
 import { BattleArena } from "./BattleArena";
+import type { SpriteAnimation } from "./AnimatedSprite";
 
 interface HeroBattleProps {
   championId: ChampionId;
@@ -20,6 +21,12 @@ interface HeroBattleProps {
 }
 
 type BattleStatus = "playing" | "defeat";
+
+interface BattleSpriteEvent {
+  id: number;
+  hero: SpriteAnimation;
+  enemy: SpriteAnimation;
+}
 
 export function HeroBattle({
   championId,
@@ -46,6 +53,11 @@ export function HeroBattle({
   const [wordTimeLeft, setWordTimeLeft] = useState(0);
   const [roundKey, setRoundKey] = useState(0);
   const [lastResult, setLastResult] = useState("");
+  const [spriteEvent, setSpriteEvent] = useState<BattleSpriteEvent>({
+    id: 0,
+    hero: "idle",
+    enemy: "idle",
+  });
 
   const currentWord = engine.words[engine.activeWordIndex];
   const word = currentWord?.characters
@@ -75,6 +87,12 @@ export function HeroBattle({
       const damage = champion.attackDamage * hitCount;
       const remainingEnemyHealth = Math.max(0, enemy.health - damage);
 
+      setSpriteEvent((event) => ({
+        id: event.id + 1,
+        hero: "attack",
+        enemy: remainingEnemyHealth === 0 ? "idle" : "hurt",
+      }));
+
       if (remainingEnemyHealth === 0) {
         setDefeatedCount((count) => count + 1);
         setEnemy(createEnemy(enemy.encounter + 1));
@@ -90,6 +108,11 @@ export function HeroBattle({
       return;
     }
 
+    setSpriteEvent((event) => ({
+      id: event.id + 1,
+      hero: "hurt",
+      enemy: "attack",
+    }));
     const remainingPlayerHealth = Math.max(0, playerHealth - enemy.damage);
     setPlayerHealth(remainingPlayerHealth);
     setLastResult(
@@ -171,6 +194,11 @@ export function HeroBattle({
     setDefeatedCount(0);
     setBattleStatus("playing");
     setLastResult("");
+    setSpriteEvent((event) => ({
+      id: event.id + 1,
+      hero: "idle",
+      enemy: "idle",
+    }));
     resolvingRef.current = false;
     setRoundKey((key) => key + 1);
   }
@@ -211,6 +239,9 @@ export function HeroBattle({
           enemy={enemy}
           enemyWord={word}
           health={playerHealth}
+          animationId={spriteEvent.id}
+          heroAnimation={spriteEvent.hero}
+          enemyAnimation={spriteEvent.enemy}
         />
 
         {battleStatus === "playing" ? (

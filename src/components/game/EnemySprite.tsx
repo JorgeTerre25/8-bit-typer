@@ -1,19 +1,23 @@
 import type { BattleEnemy } from "../../types";
+import {
+  AnimatedSprite,
+  type SpriteAnimation,
+} from "./AnimatedSprite";
 import { HealthBar } from "./HealthBar";
-
-const enemySprites: Record<BattleEnemy["kind"], string> = {
-  goblin: "/assets/sprites/enemy-goblin.svg",
-  skeleton: "/assets/sprites/enemy-skeleton.svg",
-  wraith: "/assets/sprites/enemy-wraith.svg",
-  miniBoss: "/assets/sprites/enemy-miniboss.svg",
-};
 
 interface EnemySpriteProps {
   enemy: BattleEnemy;
   word: string;
+  animation: SpriteAnimation;
+  animationId: number;
 }
 
-export function EnemySprite({ enemy, word }: EnemySpriteProps) {
+export function EnemySprite({
+  enemy,
+  word,
+  animation,
+  animationId,
+}: EnemySpriteProps) {
   return (
     <div className={`enemy-card enemy-${enemy.kind}`}>
       <div className="enemy-card-heading">
@@ -23,18 +27,13 @@ export function EnemySprite({ enemy, word }: EnemySpriteProps) {
         </span>
         <span className="enemy-intent">ATK {enemy.damage}</span>
       </div>
-      <div
-        className={`combat-portrait enemy-portrait portrait-${enemy.kind}`}
-        role="img"
-        aria-label={enemy.name}
-      >
-        <img
-          alt=""
-          className="enemy-sprite-image"
-          draggable={false}
-          src={enemySprites[enemy.kind]}
-        />
-      </div>
+      <AnimatedSprite
+        animation={animation}
+        animationId={animationId}
+        className="battle-sprite enemy-battle-sprite"
+        label={enemy.name}
+        sprite={enemy.kind}
+      />
       <h2>{enemy.name}</h2>
       <HealthBar
         current={enemy.health}

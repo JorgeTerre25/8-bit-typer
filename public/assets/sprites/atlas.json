@@ -1,0 +1,191 @@
+{
+ "sellsword": {
+  "sheet": "sellsword-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "right",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "apothecary": {
+  "sheet": "apothecary-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "right",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "poacher": {
+  "sheet": "poacher-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "right",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "goblin": {
+  "sheet": "goblin-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "left",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "skeleton": {
+  "sheet": "skeleton-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "left",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "wraith": {
+  "sheet": "wraith-sheet.png",
+  "frameWidth": 68,
+  "frameHeight": 40,
+  "facing": "left",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ },
+ "ogre-warlord": {
+  "sheet": "ogre-warlord-sheet.png",
+  "frameWidth": 84,
+  "frameHeight": 52,
+  "facing": "left",
+  "animations": {
+   "idle": {
+    "row": 0,
+    "frames": 2,
+    "fps": 3,
+    "loop": true
+   },
+   "attack": {
+    "row": 1,
+    "frames": 6,
+    "fps": 12,
+    "loop": false,
+    "hitFrame": 4
+   },
+   "hurt": {
+    "row": 2,
+    "frames": 2,
+    "fps": 8,
+    "loop": false
+   }
+  }
+ }
+}
